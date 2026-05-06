@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: writer-portfolio
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd dist && npm install
+    startCommand: cd dist && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=512
