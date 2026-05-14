@@ -4,12 +4,12 @@ services:
     env: node
     region: oregon
     plan: free
-    # Build step: install dependencies only (frontend is pre-built with Vite)
-    buildCommand: npm install
-    # Start step: run Node.js server with Vite-built static files
+    # Build step: install dependencies and build the Vite app
+    buildCommand: npm install && npm run build
+    # Start step: run Node.js server with the built static files
     startCommand: npm start
     # Root directory
-    rootDir: ""
+    rootDir: "."
     # Environment variables for Render
     envVars:
       - key: NODE_ENV

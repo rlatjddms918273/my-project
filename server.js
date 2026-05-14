@@ -27,24 +27,17 @@ app.use((req, res, next) => {
 });
 
 // 정적 파일 서빙 (Vite 빌드 결과물)
-// dist 폴더가 있으면 사용, 없으면 backend/dist 사용
-const distPath = path.exists
-  ? path.join(__dirname, 'dist')
-  : path.join(__dirname, 'backend', 'dist');
+const distPath = path.join(__dirname, 'dist');
 
 app.use(express.static(distPath));
 
-// SPA 라우팅 처리 (index.html로 리다이렉트)
-app.get('/', (req, res) => {
-  res.sendFile(path.join(distPath, 'index.html'));
-});
-
-// 404에 대해 index.html 서빙 (클라이언트 라우팅 지원)
-app.get('*', (req, res) => {
-  // API 요청은 제외
-  if (!req.path.startsWith('/api')) {
-    res.sendFile(path.join(distPath, 'index.html'));
+// SPA 라우팅 처리 (index.html 서빙)
+app.get(/.*/, (req, res) => {
+  if (req.path.startsWith('/api')) {
+    res.status(404).json({ error: 'Not found' });
+    return;
   }
+  res.sendFile(path.join(distPath, 'index.html'));
 });
 
 // 데이터 저장소 (파일 기반)
@@ -204,11 +197,6 @@ app.post('/api/posts/:category', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Failed to create post' });
   }
-});
-
-// SPA fallback - Next.js export에서 모든 라우트를 index.html로 리다이렉트
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend', 'dist', 'index.html'));
 });
 
 // 서버 시작
