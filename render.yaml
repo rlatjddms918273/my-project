@@ -4,10 +4,18 @@ services:
     env: node
     region: oregon
     plan: free
-    buildCommand: cd dist && npm install
-    startCommand: cd dist && npm start
+    # Build step: install dependencies and build Next.js
+    buildCommand: npm install && npm run build
+    # Start step: run Next.js production server
+    startCommand: npm start
+    # Optional: specify root directory (empty means project root)
+    rootDir: ""
+    # Environment variables for Render
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_OPTIONS
         value: --max-old-space-size=512
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+

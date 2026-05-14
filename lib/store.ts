@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import type { Post, Comment } from '@/components/post-modal'
 
 interface Profile {
@@ -14,27 +13,35 @@ interface AppState {
 
   // SNS Posts
   snsPosts: Post[]
-  addSnsPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => void
-  deleteSnsPost: (id: string) => void
-  addSnsComment: (postId: string, author: string, content: string) => void
+  setSnsPosts: (posts: Post[]) => void
+  loadSnsPosts: () => Promise<void>
+  addSnsPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => Promise<void>
+  deleteSnsPost: (id: string) => Promise<void>
+  addSnsComment: (postId: string, author: string, content: string) => Promise<void>
 
   // Novel Posts
   novelPosts: Post[]
-  addNovelPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => void
-  deleteNovelPost: (id: string) => void
-  addNovelComment: (postId: string, author: string, content: string) => void
+  setNovelPosts: (posts: Post[]) => void
+  loadNovelPosts: () => Promise<void>
+  addNovelPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => Promise<void>
+  deleteNovelPost: (id: string) => Promise<void>
+  addNovelComment: (postId: string, author: string, content: string) => Promise<void>
 
   // Illustration Posts
   illustrationPosts: Post[]
-  addIllustrationPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => void
-  deleteIllustrationPost: (id: string) => void
-  addIllustrationComment: (postId: string, author: string, content: string) => void
+  setIllustrationPosts: (posts: Post[]) => void
+  loadIllustrationPosts: () => Promise<void>
+  addIllustrationPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => Promise<void>
+  deleteIllustrationPost: (id: string) => Promise<void>
+  addIllustrationComment: (postId: string, author: string, content: string) => Promise<void>
 
   // Webtoon Posts
   webtoonPosts: Post[]
-  addWebtoonPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => void
-  deleteWebtoonPost: (id: string) => void
-  addWebtoonComment: (postId: string, author: string, content: string) => void
+  setWebtoonPosts: (posts: Post[]) => void
+  loadWebtoonPosts: () => Promise<void>
+  addWebtoonPost: (post: Omit<Post, 'id' | 'createdAt' | 'comments'>) => Promise<void>
+  deleteWebtoonPost: (id: string) => Promise<void>
+  addWebtoonComment: (postId: string, author: string, content: string) => Promise<void>
 
   // Gemini API Key
   geminiApiKey: string
@@ -48,177 +55,222 @@ const formatDate = () => new Date().toLocaleDateString('ko-KR', {
   day: 'numeric'
 })
 
-export const useAppStore = create<AppState>()(
-  persist(
-    (set) => ({
-      // Profile
-      profile: {
-        image: '',
-        bio: '',
-      },
-      setProfile: (newProfile) =>
-        set((state) => ({
-          profile: { ...state.profile, ...newProfile },
-        })),
+export const useAppStore = create<AppState>()((set, get) => ({
+  // Profile
+  profile: {
+    image: '',
+    bio: '',
+  },
+  setProfile: (newProfile) =>
+    set((state) => ({
+      profile: { ...state.profile, ...newProfile },
+    })),
 
-      // SNS Posts
-      snsPosts: [],
-      addSnsPost: (post) =>
-        set((state) => ({
-          snsPosts: [
-            {
-              ...post,
-              id: generateId(),
-              createdAt: formatDate(),
-              comments: [],
-            },
-            ...state.snsPosts,
-          ],
-        })),
-      deleteSnsPost: (id) =>
-        set((state) => ({
-          snsPosts: state.snsPosts.filter((p) => p.id !== id),
-        })),
-      addSnsComment: (postId, author, content) =>
-        set((state) => ({
-          snsPosts: state.snsPosts.map((p) =>
-            p.id === postId
-              ? {
-                  ...p,
-                  comments: [
-                    ...p.comments,
-                    {
-                      id: generateId(),
-                      author,
-                      content,
-                      createdAt: formatDate(),
-                    },
-                  ],
-                }
-              : p
-          ),
-        })),
-
-      // Novel Posts
-      novelPosts: [],
-      addNovelPost: (post) =>
-        set((state) => ({
-          novelPosts: [
-            {
-              ...post,
-              id: generateId(),
-              createdAt: formatDate(),
-              comments: [],
-            },
-            ...state.novelPosts,
-          ],
-        })),
-      deleteNovelPost: (id) =>
-        set((state) => ({
-          novelPosts: state.novelPosts.filter((p) => p.id !== id),
-        })),
-      addNovelComment: (postId, author, content) =>
-        set((state) => ({
-          novelPosts: state.novelPosts.map((p) =>
-            p.id === postId
-              ? {
-                  ...p,
-                  comments: [
-                    ...p.comments,
-                    {
-                      id: generateId(),
-                      author,
-                      content,
-                      createdAt: formatDate(),
-                    },
-                  ],
-                }
-              : p
-          ),
-        })),
-
-      // Illustration Posts
-      illustrationPosts: [],
-      addIllustrationPost: (post) =>
-        set((state) => ({
-          illustrationPosts: [
-            {
-              ...post,
-              id: generateId(),
-              createdAt: formatDate(),
-              comments: [],
-            },
-            ...state.illustrationPosts,
-          ],
-        })),
-      deleteIllustrationPost: (id) =>
-        set((state) => ({
-          illustrationPosts: state.illustrationPosts.filter((p) => p.id !== id),
-        })),
-      addIllustrationComment: (postId, author, content) =>
-        set((state) => ({
-          illustrationPosts: state.illustrationPosts.map((p) =>
-            p.id === postId
-              ? {
-                  ...p,
-                  comments: [
-                    ...p.comments,
-                    {
-                      id: generateId(),
-                      author,
-                      content,
-                      createdAt: formatDate(),
-                    },
-                  ],
-                }
-              : p
-          ),
-        })),
-
-      // Webtoon Posts
-      webtoonPosts: [],
-      addWebtoonPost: (post) =>
-        set((state) => ({
-          webtoonPosts: [
-            {
-              ...post,
-              id: generateId(),
-              createdAt: formatDate(),
-              comments: [],
-            },
-            ...state.webtoonPosts,
-          ],
-        })),
-      deleteWebtoonPost: (id) =>
-        set((state) => ({
-          webtoonPosts: state.webtoonPosts.filter((p) => p.id !== id),
-        })),
-      addWebtoonComment: (postId, author, content) =>
-        set((state) => ({
-          webtoonPosts: state.webtoonPosts.map((p) =>
-            p.id === postId
-              ? {
-                  ...p,
-                  comments: [
-                    ...p.comments,
-                    {
-                      id: generateId(),
-                      author,
-                      content,
-                      createdAt: formatDate(),
-                    },
-                  ],
-                }
-              : p
-          ),
-        })),
-
-      // Gemini API Key
-      geminiApiKey: '',
-      setGeminiApiKey: (key) => set({ geminiApiKey: key }),
-    }),
-    {
-      name: 'writer-portfolio-storage',
+  // SNS Posts
+  snsPosts: [],
+  setSnsPosts: (posts) => set({ snsPosts: posts }),
+  loadSnsPosts: async () => {
+    try {
+      const response = await fetch('/api/posts/sns');
+      const posts = await response.json();
+      set({ snsPosts: posts });
+    } catch (error) {
+      console.error('Failed to load SNS posts:', error);
     }
-  )
-)
+  },
+  addSnsPost: async (post) => {
+    try {
+      const response = await fetch('/api/posts/sns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(post),
+      });
+      const newPost = await response.json();
+      set((state) => ({ snsPosts: [newPost, ...state.snsPosts] }));
+    } catch (error) {
+      console.error('Failed to add SNS post:', error);
+    }
+  },
+  deleteSnsPost: async (id) => {
+    set((state) => ({
+      snsPosts: state.snsPosts.filter((p) => p.id !== id),
+    }));
+  },
+  addSnsComment: async (postId, author, content) => {
+    set((state) => ({
+      snsPosts: state.snsPosts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                {
+                  id: generateId(),
+                  author,
+                  content,
+                  createdAt: formatDate(),
+                },
+              ],
+            }
+          : p
+      ),
+    }));
+  },
+
+  // Novel Posts
+  novelPosts: [],
+  setNovelPosts: (posts) => set({ novelPosts: posts }),
+  loadNovelPosts: async () => {
+    try {
+      const response = await fetch('/api/posts/novel');
+      const posts = await response.json();
+      set({ novelPosts: posts });
+    } catch (error) {
+      console.error('Failed to load novel posts:', error);
+    }
+  },
+  addNovelPost: async (post) => {
+    try {
+      const response = await fetch('/api/posts/novel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(post),
+      });
+      const newPost = await response.json();
+      set((state) => ({ novelPosts: [newPost, ...state.novelPosts] }));
+    } catch (error) {
+      console.error('Failed to add novel post:', error);
+    }
+  },
+  deleteNovelPost: async (id) => {
+    set((state) => ({
+      novelPosts: state.novelPosts.filter((p) => p.id !== id),
+    }));
+  },
+  addNovelComment: async (postId, author, content) => {
+    set((state) => ({
+      novelPosts: state.novelPosts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                {
+                  id: generateId(),
+                  author,
+                  content,
+                  createdAt: formatDate(),
+                },
+              ],
+            }
+          : p
+      ),
+    }));
+  },
+
+  // Illustration Posts
+  illustrationPosts: [],
+  setIllustrationPosts: (posts) => set({ illustrationPosts: posts }),
+  loadIllustrationPosts: async () => {
+    try {
+      const response = await fetch('/api/posts/illustration');
+      const posts = await response.json();
+      set({ illustrationPosts: posts });
+    } catch (error) {
+      console.error('Failed to load illustration posts:', error);
+    }
+  },
+  addIllustrationPost: async (post) => {
+    try {
+      const response = await fetch('/api/posts/illustration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(post),
+      });
+      const newPost = await response.json();
+      set((state) => ({ illustrationPosts: [newPost, ...state.illustrationPosts] }));
+    } catch (error) {
+      console.error('Failed to add illustration post:', error);
+    }
+  },
+  deleteIllustrationPost: async (id) => {
+    set((state) => ({
+      illustrationPosts: state.illustrationPosts.filter((p) => p.id !== id),
+    }));
+  },
+  addIllustrationComment: async (postId, author, content) => {
+    set((state) => ({
+      illustrationPosts: state.illustrationPosts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                {
+                  id: generateId(),
+                  author,
+                  content,
+                  createdAt: formatDate(),
+                },
+              ],
+            }
+          : p
+      ),
+    }));
+  },
+
+  // Webtoon Posts
+  webtoonPosts: [],
+  setWebtoonPosts: (posts) => set({ webtoonPosts: posts }),
+  loadWebtoonPosts: async () => {
+    try {
+      const response = await fetch('/api/posts/webtoon');
+      const posts = await response.json();
+      set({ webtoonPosts: posts });
+    } catch (error) {
+      console.error('Failed to load webtoon posts:', error);
+    }
+  },
+  addWebtoonPost: async (post) => {
+    try {
+      const response = await fetch('/api/posts/webtoon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(post),
+      });
+      const newPost = await response.json();
+      set((state) => ({ webtoonPosts: [newPost, ...state.webtoonPosts] }));
+    } catch (error) {
+      console.error('Failed to add webtoon post:', error);
+    }
+  },
+  deleteWebtoonPost: async (id) => {
+    set((state) => ({
+      webtoonPosts: state.webtoonPosts.filter((p) => p.id !== id),
+    }));
+  },
+  addWebtoonComment: async (postId, author, content) => {
+    set((state) => ({
+      webtoonPosts: state.webtoonPosts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                {
+                  id: generateId(),
+                  author,
+                  content,
+                  createdAt: formatDate(),
+                },
+              ],
+            }
+          : p
+      ),
+    }));
+  },
+
+  // Gemini API Key
+  geminiApiKey: '',
+  setGeminiApiKey: (key) => set({ geminiApiKey: key }),
+}))
