@@ -1,14 +1,14 @@
 services:
   - type: web
-    name: writer-portfolio
+    name: My-Portfolio
     env: node
     region: oregon
     plan: free
-    # Build step: install dependencies and build Next.js
-    buildCommand: npm install && npm run build
-    # Start step: run Next.js production server
+    # Build step: only install dependencies (dist already built locally)
+    buildCommand: npm install
+    # Start step: run Express server with pre-built static files
     startCommand: npm start
-    # Optional: specify root directory (empty means project root)
+    # Root directory
     rootDir: ""
     # Environment variables for Render
     envVars:
