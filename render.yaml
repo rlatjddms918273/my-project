@@ -4,9 +4,9 @@ services:
     env: node
     region: oregon
     plan: free
-    # Build step: only install dependencies (dist already built locally)
+    # Build step: install dependencies only (frontend is pre-built with Vite)
     buildCommand: npm install
-    # Start step: run Express server with pre-built static files
+    # Start step: run Node.js server with Vite-built static files
     startCommand: npm start
     # Root directory
     rootDir: ""
@@ -16,6 +16,4 @@ services:
         value: production
       - key: NODE_OPTIONS
         value: --max-old-space-size=512
-      - key: NEXT_TELEMETRY_DISABLED
-        value: "1"
 

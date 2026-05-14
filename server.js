@@ -26,8 +26,26 @@ app.use((req, res, next) => {
   }
 });
 
-// 정적 파일 서빙 (Next.js export 결과물)
-app.use(express.static(path.join(__dirname, 'frontend', 'dist')));
+// 정적 파일 서빙 (Vite 빌드 결과물)
+// dist 폴더가 있으면 사용, 없으면 backend/dist 사용
+const distPath = path.exists
+  ? path.join(__dirname, 'dist')
+  : path.join(__dirname, 'backend', 'dist');
+
+app.use(express.static(distPath));
+
+// SPA 라우팅 처리 (index.html로 리다이렉트)
+app.get('/', (req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
+// 404에 대해 index.html 서빙 (클라이언트 라우팅 지원)
+app.get('*', (req, res) => {
+  // API 요청은 제외
+  if (!req.path.startsWith('/api')) {
+    res.sendFile(path.join(distPath, 'index.html'));
+  }
+});
 
 // 데이터 저장소 (파일 기반)
 const DATA_DIR = path.join(__dirname, 'data');
